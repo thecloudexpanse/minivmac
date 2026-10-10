@@ -1478,11 +1478,12 @@ LOCALFUNC tMyErr ChooseLocalTalk(void)
 			&& (gbk_apifam_win != gbo_apifam)
 			&& ! ((gbk_apifam_xwn == gbo_apifam)
 				&& ((gbk_targfam_linx == gbo_targfam)
-					|| (gbk_targfam_fbsd == gbo_targfam))))
+					|| (gbk_targfam_fbsd == gbo_targfam)
+					|| (gbk_targfam_slrs == gbo_targfam))))
 		{
 			err = ReportParseFailure(
 				"-lt is so far only implemented for"
-				" OS X, Windows, and Linux");
+				" OS X, Solaris, Windows, and Linux");
 		}
 	}
 
@@ -1586,11 +1587,12 @@ LOCALFUNC tMyErr ChooseLTOOption(void)
 					&& (gbk_apifam_win != gbo_apifam)
 					&& ! ((gbk_apifam_xwn == gbo_apifam)
 						&& ((gbk_targfam_linx == gbo_targfam)
-							|| (gbk_targfam_fbsd == gbo_targfam))))
+							|| (gbk_targfam_fbsd == gbo_targfam)
+							|| (gbk_targfam_slrs == gbo_targfam))))
 				{
 					err = ReportParseFailure(
 						"-lto udp is so far only implemented for"
-						" OS X, Windows, and Linux");
+						" OS X, Solaris, Windows, and Linux");
 				}
 				break;
 		}

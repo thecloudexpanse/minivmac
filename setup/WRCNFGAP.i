@@ -23,11 +23,13 @@ LOCALPROC WriteOSXLocalTalkCNFUIOSG(void)
 	WriteDestFileLn("#include <arpa/inet.h>");
 	if ((gbk_lto_bpf == gbo_lto)
 		|| (gbk_targfam_fbsd == gbo_targfam)
+		|| (gbk_targfam_slrs == gbo_targfam)
 		|| CurUseAllFiles)
 	{
 		if ((gbk_apifam_osx == gbo_apifam)
 			|| (gbk_apifam_cco == gbo_apifam)
-			|| (gbk_targfam_fbsd == gbo_targfam))
+			|| (gbk_targfam_fbsd == gbo_targfam)
+			|| (gbk_targfam_slrs == gbo_targfam))
 		{
 			WriteDestFileLn("#include <netinet/in.h>");
 		}
@@ -246,8 +248,13 @@ LOCALPROC WriteCommonCNFUIOSGContents(void)
 			/* also now used for export file */
 			WriteDestFileLn("#include <sys/stat.h>");
 		}
+		if ((gbk_lto_udp == gbo_lto)
+			&& (gbk_targfam_slrs == gbo_targfam))
+		{
+			WriteDestFileLn("#include <errno.h>");
+		}
 #if MayUseSound
-		if ((gbk_sndapi_alsa == gbo_sndapi)
+		else if ((gbk_sndapi_alsa == gbo_sndapi)
 			|| (gbk_sndapi_ddsp == gbo_sndapi)
 			|| CurUseAllFiles)
 		{

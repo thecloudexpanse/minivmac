@@ -285,8 +285,11 @@ LOCALPROC WriteBashGccMakeFile(void)
 	WriteEndDestFileLn();
 	++DestFileIndent;
 		DoAllSrcFilesStandardMakeObjects();
-		WriteBlankLineToDestFile();
 	--DestFileIndent;
+	WriteBgnDestFileLn();
+	WriteSpaceToDestFile();
+	WriteEndDestFileLn();
+	WriteBlankLineToDestFile();
 
 	if (HaveMacBundleApp) {
 		WriteBlankLineToDestFile();
@@ -411,6 +414,9 @@ LOCALPROC WriteBashGccMakeFile(void)
 			} else {
 				if (gbk_targfam_slrs == gbo_targfam) {
 					WriteCStrToDestFile(" -lposix4");
+					if (WantLocalTalk) {
+						WriteCStrToDestFile(" -lsocket -lnsl");
+					}
 				}
 #if MayUseSound
 				if ((gbk_sndapi_alsa == gbo_sndapi)
