@@ -105,6 +105,10 @@ LOCALPROC WriteCommonCNFUIALLContents(void)
 		WriteDestFileLn("#define HaveCPUfamM68K 1");
 	}
 
+	if (gbk_targ_slrs == cur_targ) {
+		WriteDestFileLn(
+			"#define MayInline inline");
+	} else
 	if ((gbk_ide_bgc == cur_ide)
 		|| (gbk_ide_xcd == cur_ide)
 		|| (gbk_ide_mvc == cur_ide)
@@ -131,6 +135,10 @@ LOCALPROC WriteCommonCNFUIALLContents(void)
 		/* WriteDestFileLn("#define MayInline"); */
 	}
 
+	if (gbk_targ_slrs == cur_targ) {
+		WriteDestFileLn(
+			"#define MayNotInline ");
+	} else
 	if ((gbk_ide_bgc == cur_ide)
 		|| (gbk_ide_xcd == cur_ide)
 		|| (gbk_ide_mvc == cur_ide)
