@@ -386,11 +386,12 @@ LOCALFUNC int GetNextPacket(void)
 {
 	unsigned char* device_buffer = MyRxBuffer;
 	socklen_t addrlen = sizeof(MyRxAddress);
+	int bytes;
 
 #if ! use_winsock
 	errno = 0;
 #endif
-	int bytes = recvfrom(sock_fd, (void *)device_buffer,
+	bytes = recvfrom(sock_fd, (void *)device_buffer,
 		rx_buffer_allocation, 0,
 		(struct sockaddr*)&MyRxAddress, &addrlen);
 	if (bytes < 0) {
