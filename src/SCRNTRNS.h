@@ -117,6 +117,16 @@ LOCALPROC ScrnTrns_DoTrans(si4b top, si4b left,
 
 #elif 5 == ScrnTrns_SrcDepth
 			t0 = do_get_mem_long(pSrc);
+#if WantOSGLUXWN
+/* In the emulated screen buffer, each 32-bit pixel is represented
+ * as a RRGGBB value, but XWindows is expecting a BBGGRR value.
+ * Swap the red and blue bytes so correct colors are displayed.
+ */
+			t1 = ((t0) & 0xFF00FF00) |
+				((t0 >> 16) & 0xFF) |
+				((t0 << 16) & 0xFF0000);
+			t0 = t1;
+#endif
 			pSrc += 4;
 #if ScrnTrns_DstZLo
 			t1 = t0 << 8;

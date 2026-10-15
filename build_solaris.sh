@@ -18,7 +18,8 @@ fi
 	-e bgc \
 	-t slrs \
 	-m II \
-	-hres 640 -vres 480 -depth 5 \
+	-hres 640 -vres 480 \
+	-depth 5 \
 	-lt -lto udp \
 	-api xwn \
 	> setup.sh

@@ -4306,11 +4306,11 @@ LOCALFUNC blnr Screen_Init(void)
 		(int)my_image->bitmap_unit);
 	fprintf(stderr, "bits_per_pixel = %d\n",
 		(int)my_image->bits_per_pixel);
-	fprintf(stderr, "red_mask = %d\n",
+	fprintf(stderr, "red_mask = 0x%08X\n",
 		(int)my_image->red_mask);
-	fprintf(stderr, "green_mask = %d\n",
+	fprintf(stderr, "green_mask = 0x%08X\n",
 		(int)my_image->green_mask);
-	fprintf(stderr, "blue_mask = %d\n",
+	fprintf(stderr, "blue_mask = 0x%08X\n",
 		(int)my_image->blue_mask);
 #endif
 
