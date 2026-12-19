@@ -413,10 +413,13 @@ LOCALPROC WriteBashGccMakeFile(void)
 				/* The DOS API doesn't need any external libraries */
 			} else {
 				if (gbk_targfam_slrs == gbo_targfam) {
+#ifdef _AIX
+#else
 					WriteCStrToDestFile(" -lposix4");
 					if (WantLocalTalk) {
 						WriteCStrToDestFile(" -lsocket -lnsl");
 					}
+#endif
 				}
 #if MayUseSound
 				if ((gbk_sndapi_alsa == gbo_sndapi)

@@ -41,6 +41,12 @@ include <ifaddrs.h>
 #define my_closesocket close
 #endif
 
+#ifdef _AIX
+#ifndef socklen_t
+#define socklen_t int
+#endif
+#endif
+
 #if UDP_dolog
 LOCALPROC dbglog_writeSockErr(char *s)
 {

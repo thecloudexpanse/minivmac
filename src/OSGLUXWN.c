@@ -1329,7 +1329,7 @@ LOCALPROC SetUpBW2ColorTabl(void)
 #define ScrnMapr_Src GetCurDrawBuff()
 #define ScrnMapr_Dst ScalingBuff
 #define ScrnMapr_SrcDepth vMacScreenDepth
-#define ScrnMapr_DstDepth 5
+#define ScrnMapr_DstDepth vMacScreenDepth
 #define ScrnMapr_Map ScalingTabl
 
 #include "SCRNMAPR.h"
@@ -1343,7 +1343,7 @@ LOCALPROC SetUpBW2ColorTabl(void)
 #define ScrnMapr_Src GetCurDrawBuff()
 #define ScrnMapr_Dst ScalingBuff
 #define ScrnMapr_SrcDepth vMacScreenDepth
-#define ScrnMapr_DstDepth 5
+#define ScrnMapr_DstDepth vMacScreenDepth
 #define ScrnMapr_Map ScalingTabl
 #define ScrnMapr_Scale MyWindowScale
 
@@ -1358,7 +1358,7 @@ LOCALPROC SetUpBW2ColorTabl(void)
 #define ScrnTrns_Src GetCurDrawBuff()
 #define ScrnTrns_Dst ScalingBuff
 #define ScrnTrns_SrcDepth vMacScreenDepth
-#define ScrnTrns_DstDepth 5
+#define ScrnTrns_DstDepth vMacScreenDepth
 
 #include "SCRNTRNS.h"
 
@@ -1370,7 +1370,7 @@ LOCALPROC SetUpBW2ColorTabl(void)
 #define ScrnTrns_Src GetCurDrawBuff()
 #define ScrnTrns_Dst ScalingBuff
 #define ScrnTrns_SrcDepth vMacScreenDepth
-#define ScrnTrns_DstDepth 5
+#define ScrnTrns_DstDepth vMacScreenDepth
 #define ScrnTrns_Scale MyWindowScale
 
 #include "SCRNTRNS.h"
@@ -1384,7 +1384,7 @@ LOCALPROC SetUpBW2ColorTabl(void)
 #define ScrnMapr_Src GetCurDrawBuff()
 #define ScrnMapr_Dst ScalingBuff
 #define ScrnMapr_SrcDepth 0
-#define ScrnMapr_DstDepth 5
+#define ScrnMapr_DstDepth vMacScreenDepth
 #define ScrnMapr_Map ScalingTabl
 #define ScrnMapr_Scale MyWindowScale
 
@@ -1399,7 +1399,7 @@ LOCALPROC SetUpBW2ColorTabl(void)
 #define ScrnMapr_Src GetCurDrawBuff()
 #define ScrnMapr_Dst ScalingBuff
 #define ScrnMapr_SrcDepth 0
-#define ScrnMapr_DstDepth 5
+#define ScrnMapr_DstDepth vMacScreenDepth
 #define ScrnMapr_Map ScalingTabl
 
 #include "SCRNMAPR.h"
@@ -3338,6 +3338,15 @@ GLOBALOSGLUFUNC tMacErr HTCEexport(tPbuf i)
 }
 #endif
 
+#ifndef HaveNanosleep
+#ifdef _AIX
+#include <sys/timers.h>
+#define HaveNanosleep 0
+#else
+#define HaveNanosleep 1
+#endif
+#endif
+
 #if IncludeHostTextClipExchange
 LOCALFUNC blnr WaitForClipboardSelection(XEvent *xevent)
 {
@@ -3363,7 +3372,12 @@ LOCALFUNC blnr WaitForClipboardSelection(XEvent *xevent)
 
 		rqt.tv_sec = 0;
 		rqt.tv_nsec = 10000000;
+#if HaveNanosleep
 		(void) nanosleep(&rqt, &rmt);
+#else
+		rmt.tv_sec = 0;
+		(void) usleep(10000);
+#endif
 	}
 	return falseblnr;
 }
@@ -4225,10 +4239,16 @@ LOCALVAR char **my_argv;
 
 LOCALVAR char *display_name = NULL;
 
+#if (0 != vMacScreenDepth) && (vMacScreenDepth < 4)
+LOCALVAR Colormap my_cmap;
+#endif
+
 LOCALFUNC blnr Screen_Init(void)
 {
 	Window rootwin;
 	int screen;
+	int depth;
+	int bits_per_pixel;
 	Colormap Xcmap;
 	Visual *Xvisual;
 
@@ -4239,6 +4259,8 @@ LOCALFUNC blnr Screen_Init(void)
 	}
 
 	screen = DefaultScreen(x_display);
+
+	depth = DefaultDepth(x_display, screen);
 
 	rootwin = XRootWindow(x_display, screen);
 
@@ -4261,10 +4283,23 @@ LOCALFUNC blnr Screen_Init(void)
 		return falseblnr;
 	}
 
+	switch (vMacScreenDepth) {
+		case 0: bits_per_pixel = 1; break;
+		case 1: bits_per_pixel = 2; break;
+		case 2: bits_per_pixel = 4; break;
+		case 3: bits_per_pixel = 8; break;
+		case 4: bits_per_pixel = 16; break;
+		case 5: bits_per_pixel = 32; break;
+		default: bits_per_pixel = 8; break;
+	}
+#if (0 != vMacScreenDepth) && (vMacScreenDepth < 4)
+	my_cmap = XCreateColormap(x_display, rootwin, Xvisual, AllocAll);
+#endif
+
 #if ! UseColorImage
-	my_image = XCreateImage(x_display, Xvisual, 1, XYBitmap, 0,
+	my_image = XCreateImage(x_display, Xvisual, depth, XYBitmap, 0,
 		NULL /* (char *)image_Mem1 */,
-		vMacScreenWidth, vMacScreenHeight, 32,
+		vMacScreenWidth, vMacScreenHeight, bits_per_pixel,
 		vMacScreenMonoByteWidth);
 	if (NULL == my_image) {
 		fprintf(stderr, "XCreateImage failed.\n");
@@ -4282,10 +4317,10 @@ LOCALFUNC blnr Screen_Init(void)
 #endif
 
 #if UseColorImage
-	my_image = XCreateImage(x_display, Xvisual, 24, ZPixmap, 0,
+	my_image = XCreateImage(x_display, Xvisual, depth, ZPixmap, 0,
 		NULL /* (char *)image_Mem1 */,
-		vMacScreenWidth, vMacScreenHeight, 32,
-			4 * (ui5r)vMacScreenWidth);
+		vMacScreenWidth, vMacScreenHeight, bits_per_pixel,
+		(bits_per_pixel/8) * (ui5r)vMacScreenWidth);
 	if (NULL == my_image) {
 		fprintf(stderr, "XCreateImage Color failed.\n");
 		return falseblnr;
@@ -4334,7 +4369,7 @@ LOCALFUNC blnr Screen_Init(void)
 
 #if EnableMagnify && UseColorImage
 	my_Scaled_image = XCreateImage(x_display, Xvisual,
-		24, ZPixmap, 0,
+		depth, ZPixmap, 0,
 		NULL /* (char *)image_Mem1 */,
 		vMacScreenWidth * MyWindowScale,
 		vMacScreenHeight * MyWindowScale,
@@ -4388,6 +4423,79 @@ LOCALPROC ZapMyWState(void)
 {
 	my_main_wind = 0;
 	my_gc = NULL;
+}
+#endif
+
+#if (0 != vMacScreenDepth) && (vMacScreenDepth < 4)
+
+struct color {
+    unsigned a:8;
+    unsigned r:8;
+    unsigned g:8;
+    unsigned b:8;
+};
+
+LOCALVAR struct color my_colors[256];
+LOCALVAR XColor x_colors[256];
+LOCALVAR int called = 0;
+
+LOCALPROC SetPalette(struct color *colors)
+{
+	int i;
+	if (!called) {
+		called++;
+		for(i=0; i<256; i++) {
+			x_colors[i].pixel = i;
+			x_colors[i].flags = DoRed|DoGreen|DoBlue;
+		}
+	}
+
+	/* Set X colormap entries */
+	for (i=0; i<256; i++) {
+		x_colors[i].red = (colors[i].r << 8) | colors[i].r;
+		x_colors[i].blue = (colors[i].b << 8) | colors[i].b;
+		x_colors[i].green = (colors[i].g << 8) | colors[i].g;
+#if 0
+		if (i < 32 || i == 255) {
+			fprintf(stderr, "%d = 0x%04X 0x%04X 0x%04X\n", i,
+				x_colors[i].red, x_colors[i].green, x_colors[i].blue);
+		}
+#endif
+	}
+	XStoreColors(x_display, my_cmap, x_colors, 256);
+}
+
+LOCALPROC Init256ColorPalette(struct color *colors)
+{
+	int cval[6] = { 0xFF, 0xCC, 0x99, 0x66, 0x33, 0x00 };
+	int aval[10] = { 0xEE, 0xDD, 0xBB, 0xAA, 0x88, 0x77, 0x55, 0x44, 0x22, 0x11 };
+	int i;
+    	for (i=0; i<256; ++i ) {
+        	colors[i].a = 0;
+		colors[i].r = colors[i].g = colors[i].b = 0;
+		if (i < 215) {
+			/* RGB values in reverse colormap order;
+                           i.e. index 0 color is white (0xFF) */
+			colors[i].r = cval[(i / 36)];
+			colors[i].g = cval[(i / 6 % 6)];
+			colors[i].b = cval[(i % 6)];
+		} else if (i == 255) {
+			/* index 255 is black (0x00) */
+			break;
+		} else if (i < 225) {
+			/* primary reds */
+			colors[i].r = aval[(i - 215)];
+		} else if (i < 235) {
+			/* primary greens */
+			colors[i].g = aval[(i - 225)];
+		} else if (i < 245) {
+			/* primary blues */
+			colors[i].b = aval[(i - 235)];
+		} else {
+			/* greys */
+			colors[i].r = colors[i].g = colors[i].b = aval[(i - 245)];
+		}
+    	}
 }
 #endif
 
@@ -4633,6 +4741,19 @@ LOCALFUNC blnr CreateMainWindow(void)
 
 #if MayNotFullScreen
 		CurWinIndx = WinIndx;
+#endif
+
+#if (0 != vMacScreenDepth) && (vMacScreenDepth < 4)
+		{
+#if 0
+			Colormap cmap; 
+			cmap = DefaultColormap(x_display, screen);
+			XSetWindowColormap(x_display, my_main_wind, cmap);
+#endif
+			Init256ColorPalette(my_colors);
+			SetPalette(my_colors);
+			XSetWindowColormap(x_display, my_main_wind, my_cmap);
+		}
 #endif
 
 		XMapRaised(x_display, my_main_wind);
@@ -5363,7 +5484,12 @@ label_retry:
 		if (TimeDiff < 0) {
 			rqt.tv_sec = 0;
 			rqt.tv_nsec = (- TimeDiff) * 1000;
+#if HaveNanosleep
 			(void) nanosleep(&rqt, &rmt);
+#else
+			rmt.tv_sec = 0;
+			(void) usleep((- TimeDiff));
+#endif
 		}
 		goto label_retry;
 	}
